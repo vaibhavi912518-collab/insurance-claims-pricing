@@ -1,28 +1,33 @@
-# insurance-claims-pricing
-# Motor insurance claims pricing (R)
+# Motor Insurance Pricing using a Two-Part Frequency-Severity (Pure Premium) Model
 
-## Business problem
-What should each policy be charged to cover its expected claims for one year?
+This project implements a standard actuarial two-part framework (Pure Premium = Claim Frequency × Claim Severity) to price motor insurance policies using generalized linear models (GLMs).
 
-## Data
-`dataCar` from the R package `insuranceData`: 67,856 one-year vehicle policies.
+## Project Overview
+An insurance company wants to calculate the fair cost of coverage (the **pure premium** or **burning cost**) for each policy. To do this, we model two distinct processes:
+1. **Claim Frequency**: How often a policyholder makes a claim per unit of exposure (modeled using a **Poisson GLM** with a log link and policy exposure as an offset).
+2. **Claim Severity**: The average financial cost of a claim when a claim does occur (modeled using a **Gamma GLM** with a log link, trained strictly on positive-claim records with weights equal to the number of claims).
 
-## Method
-- Pure premium = expected claim frequency x expected claim severity
-- Frequency: Poisson GLM, log link, log(exposure) offset
-- Severity: Gamma GLM, log link, weighted by number of claims
-- 80/20 train/test split (seed 42)
+Combined, the expected cost (Pure Premium) for an individual policy is calculated as:
+$$\text{Pure Premium} = \text{Expected Claim Frequency} \times \text{Expected Claim Severity}$$
 
-## Key findings
-- Claim frequency: 0.155 per policy-year; average cost per claim: about 1,887
-- Against age band 3, the youngest drivers claim about 23% more often, with about 37% higher cost per claim
-- On test data, total predicted cost was about 98% of actual cost
+## Dataset
+We utilize the `dataCar` dataset from the R package `insuranceData`. It contains 67,856 one-year vehicle insurance policies with the following key attributes:
+* `exposure`: The fraction of a year the policy was active ($>0$).
+* `numclaims`: Number of claims filed.
+* `claimcst0`: Total claim cost (0 if no claims).
+* `veh_value`: Vehicle value in tens of thousands of dollars.
+* `veh_body`: Vehicle body type (categorical factor).
+* `veh_age`: Vehicle age group.
+* `gender`: Driver's gender (M/F).
+* `area`: Residential area of the policyholder (A through F).
+* `agecat`: Driver's age category (1 through 6, where 1 is the youngest).
 
-![Claim frequency by age](frequency_by_age.png)
-![Predicted vs actual](validation.png)
-
-## Limitations
-- The model separates risk only modestly: actual cost does not rise steadily across the five risk bands
-- Severity estimates are noisy because claim costs are heavily skewed
-- Gender is included for analysis; many markets restrict its use in pricing
-- No expenses, profit margin or claims inflation, so this is not a final premium
+## Project Structure
+* **Step 1 & 2: Load, Inspect and Clean**: Read the data, handle missing values, subset policies with positive exposure, and convert predictors to factors.
+* **Step 3: Exploratory Data Analysis**: Analyze empirical baseline parameters and plot distributions of claim frequency by age and the log-transformed distribution of claim costs.
+* **Step 4: Train/Test Split**: Split the dataset randomly (80% train, 20% test) to prevent overfitting and validate predictive power.
+* **Step 5: Frequency Model**: Fit a Poisson regression model to predict the claim rate.
+* **Step 6: Severity Model**: Fit a Gamma regression model to predict the average claim severity.
+* **Step 7: Pure Premium Calculation**: Forecast the annualized pure premium on test data by standardizing exposure to 1.
+* **Step 8: Model Validation (Lift Analysis)**: Group the unseen policies into 5 distinct risk bands based on their predicted premium, evaluating actual vs. predicted loss per policy-year.
+* **Step 9: Model Relativities**: Extract multiplicative risk factors relative to the baseline levels.
