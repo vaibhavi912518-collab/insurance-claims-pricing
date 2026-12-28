@@ -2,12 +2,7 @@
 
 **Objective:** Estimate the expected claim cost per policy-year (pure premium) using motor insurance policy data and generalized linear models (GLMs).
 
-\[
-\text{Pure Premium} =
-\text{Expected Claim Frequency}
-\times
-\text{Expected Claim Severity}
-\]
+$$\text{Pure Premium} = \text{Expected Claim Frequency} \times \text{Expected Claim Severity}$$
 
 This project demonstrates a standard actuarial frequency–severity pricing workflow: exploratory analysis, model fitting, out-of-sample pricing validation, risk segmentation and interpretation of rating-factor relativities.
 
