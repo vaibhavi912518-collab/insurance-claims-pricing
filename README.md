@@ -124,17 +124,6 @@ The script installs `insuranceData` and `MASS` if they are not already available
 - Gender is included as an explanatory factor for this dataset. Its use in insurance pricing is subject to jurisdiction-specific regulation and fairness considerations.
 - The results are educational and analytical; the model is not presented as production-ready pricing.
 
-## Repository structure
-
-```text
-insurance-claims-pricing/
-├── README.md
-├── insurance_claims_pricing.R
-├── frequency_by_age.png
-├── claim_cost.png
-└── validation.png
-```
-
 ## Acknowledgement
 
 The analysis uses the `dataCar` dataset distributed with the R package `insuranceData`.
